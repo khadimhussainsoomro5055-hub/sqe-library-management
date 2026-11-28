@@ -11,6 +11,10 @@ class CatalogPage:
 
     def open(self):
         self.driver.get(self.base_url)
+        self.wait.until(
+            lambda driver: "Loading catalog..." not in
+            driver.find_element(By.ID, "book-table-body").text
+        )
 
     def add_book(self, title, isbn, author, copies):
         fields = {

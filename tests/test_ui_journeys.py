@@ -9,6 +9,10 @@ def new_isbn():
     return "978" + str(uuid.uuid4().int % 10_000_000_000).zfill(10)
 
 
+def new_member_id():
+    return uuid.uuid4().int % 1_000_000_000 + 1
+
+
 def test_add_book_and_find_it_in_catalog(catalog_page):
     isbn = new_isbn()
 
@@ -22,13 +26,14 @@ def test_add_book_and_find_it_in_catalog(catalog_page):
 
 def test_borrow_book_updates_available_copies(catalog_page):
     isbn = new_isbn()
+    catalog_page.set_member_id(new_member_id())
     catalog_page.add_book("Clean Code", isbn, "Robert C. Martin", 2)
     assert catalog_page.get_available_copies_display(isbn) == "2"
 
     catalog_page.borrow_book(isbn)
 
     assert catalog_page.wait_for_available_copies(isbn, 1) == "1"
-    assert "borrowed successfully" in catalog_page.message_text().lower()
+    assert "borrowed successfully" in catalog_page.wait_for_message_contains("borrowed successfully").lower()
 
 
 def test_empty_title_shows_validation_without_calling_api(catalog_page, driver):
@@ -58,6 +63,7 @@ def test_empty_title_shows_validation_without_calling_api(catalog_page, driver):
 
 def test_borrowing_last_copy_twice_shows_error(catalog_page):
     isbn = new_isbn()
+    catalog_page.set_member_id(new_member_id())
     catalog_page.add_book("Refactoring", isbn, "Martin Fowler", 1)
 
     catalog_page.borrow_book(isbn)
