@@ -26,9 +26,9 @@ def api_url():
     return url
 
 
-@pytest.fixture(scope="session")
-def web_url(api_url, monkeypatch_session):
-    monkeypatch_session.setenv("LIBRARYHUB_API_URL", api_url)
+@pytest.fixture
+def web_url(api_url, monkeypatch):
+    monkeypatch.setenv("LIBRARYHUB_API_URL", api_url)
     server = make_server("127.0.0.1", 0, create_app())
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -37,13 +37,6 @@ def web_url(api_url, monkeypatch_session):
 
     server.shutdown()
     thread.join(timeout=3)
-
-
-@pytest.fixture(scope="session")
-def monkeypatch_session():
-    patch = pytest.MonkeyPatch()
-    yield patch
-    patch.undo()
 
 
 @pytest.fixture
