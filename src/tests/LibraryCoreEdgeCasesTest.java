@@ -1,5 +1,9 @@
 import static org.junit.jupiter.api.Assertions.*;
 
+import books_management.CatalogWriter;
+import books_management.books;
+import tests.LibraryTestFixture;
+
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;

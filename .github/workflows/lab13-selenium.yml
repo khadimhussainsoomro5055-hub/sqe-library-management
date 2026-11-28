@@ -48,9 +48,6 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Set up Chrome
-        uses: browser-actions/setup-chrome@v1
-
       - name: Install Python packages
         run: python -m pip install -r requirements-lab13.txt
 
@@ -71,7 +68,7 @@ jobs:
         env:
           HEADLESS: "true"
           LIBRARYHUB_API_URL: http://127.0.0.1:8080
-        run: pytest -v tests/
+        run: python -m pytest -v tests/
 
       - name: Upload API log
         if: failure()
