@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LibraryHub | Book Catalog</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            color: #1f2937;
+            background: #f4f6f9;
+        }
+
+        * { box-sizing: border-box; }
+
+        body { margin: 0; }
+
+        header {
+            padding: 26px max(24px, calc((100% - 1120px) / 2));
+            color: #fff;
+            background: #173b63;
+        }
+
+        header p { margin: 7px 0 0; color: #d7e4f2; }
+
+        main {
+            width: min(1120px, calc(100% - 40px));
+            margin: 32px auto;
+        }
+
+        .panel {
+            padding: 24px;
+            margin-bottom: 22px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
+        }
+
+        h1, h2 { margin-top: 0; }
+        h1 { margin-bottom: 0; font-size: 25px; }
+        h2 { font-size: 18px; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr 2fr 1fr;
+            gap: 14px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            min-height: 42px;
+            padding: 9px 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font: inherit;
+        }
+
+        input:focus {
+            outline: 2px solid #93c5fd;
+            border-color: #2563eb;
+        }
+
+        button {
+            min-height: 40px;
+            padding: 9px 15px;
+            border: 0;
+            border-radius: 6px;
+            color: #fff;
+            background: #245b91;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover { background: #194875; }
+        button:disabled { opacity: .6; cursor: wait; }
+
+        .form-actions { margin-top: 18px; }
+        .secondary { background: #64748b; }
+
+        .message {
+            min-height: 22px;
+            margin: 15px 0 0;
+            font-size: 14px;
+        }
+
+        .message.error { color: #b42318; }
+        .message.success { color: #167044; }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #e8edf3;
+            white-space: nowrap;
+        }
+
+        th {
+            color: #526174;
+            background: #f8fafc;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        td { font-size: 14px; }
+        td button { min-height: 34px; padding: 6px 11px; font-size: 13px; }
+        .empty-row { padding: 28px 12px; color: #64748b; text-align: center; }
+        .member-control { display: flex; align-items: end; gap: 10px; margin-bottom: 18px; }
+        .member-control input { width: 150px; }
+
+        @media (max-width: 760px) {
+            .form-grid { grid-template-columns: 1fr 1fr; }
+            .panel { padding: 18px; }
+        }
+
+        @media (max-width: 480px) {
+            .form-grid { grid-template-columns: 1fr; }
+            main { width: min(100% - 24px, 1120px); margin-top: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>LibraryHub</h1>
+        <p>Manage the book catalog and member borrowing</p>
+    </header>
+
+    <main>
+        <section class="panel" aria-labelledby="add-book-heading">
+            <h2 id="add-book-heading">Add a book</h2>
+            <form id="book-form" novalidate>
+                <div class="form-grid">
+                    <div>
+                        <label for="title-input">Title</label>
+                        <input id="title-input" name="title" type="text" autocomplete="off">
+                    </div>
+                    <div>
+                        <label for="isbn-input">ISBN</label>
+                        <input id="isbn-input" name="isbn" type="text" autocomplete="off">
+                    </div>
+                    <div>
+                        <label for="author-input">Author</label>
+                        <input id="author-input" name="author" type="text" autocomplete="off">
+                    </div>
+                    <div>
+                        <label for="copies-input">Total copies</label>
+                        <input id="copies-input" name="copies" type="number" min="1" value="1">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button id="add-btn" type="submit">Add Book</button>
+                </div>
+            </form>
+            <p id="message" class="message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="catalog-heading">
+            <h2 id="catalog-heading">Book catalog</h2>
+            <div class="member-control">
+                <div>
+                    <label for="member-id-input">Member ID</label>
+                    <input id="member-id-input" type="number" min="1" value="501">
+                </div>
+                <button id="refresh-btn" class="secondary" type="button">Refresh catalog</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>ISBN</th>
+                            <th>Author</th>
+                            <th>Available copies</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="book-table-body">
+                        <tr><td class="empty-row" colspan="5">Loading catalog...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const apiBaseUrl = {{ api_base_url | tojson }};
+        const bookForm = document.getElementById("book-form");
+        const tableBody = document.getElementById("book-table-body");
+        const message = document.getElementById("message");
+        const addButton = document.getElementById("add-btn");
+
+        function showMessage(text, type = "") {
+            message.textContent = text;
+            message.className = type ? `message ${type}` : "message";
+        }
+
+        async function readError(response) {
+            const body = await response.json().catch(() => ({}));
+            return body.error || "The request could not be completed.";
+        }
+
+        function makeCell(value, className) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            if (className) cell.className = className;
+            return cell;
+        }
+
+        function renderBooks(books) {
+            tableBody.replaceChildren();
+
+            if (!books.length) {
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+                cell.colSpan = 5;
+                cell.className = "empty-row";
+                cell.textContent = "No books have been added yet.";
+                row.appendChild(cell);
+                tableBody.appendChild(row);
+                return;
+            }
+
+            books.forEach((book) => {
+                const row = document.createElement("tr");
+                row.id = `row-${book.isbn}`;
+                row.appendChild(makeCell(book.title));
+                row.appendChild(makeCell(book.isbn));
+                row.appendChild(makeCell(book.author));
+                row.appendChild(makeCell(book.availableCopies, "available-copies"));
+
+                const actionCell = document.createElement("td");
+                const borrowButton = document.createElement("button");
+                borrowButton.type = "button";
+                borrowButton.id = `borrow-${book.isbn}`;
+                borrowButton.textContent = "Borrow";
+                borrowButton.addEventListener("click", () => borrowBook(book.isbn));
+                actionCell.appendChild(borrowButton);
+                row.appendChild(actionCell);
+                tableBody.appendChild(row);
+            });
+        }
+
+        async function loadBooks() {
+            try {
+                const response = await fetch(`${apiBaseUrl}/books`);
+                if (!response.ok) throw new Error(await readError(response));
+                renderBooks(await response.json());
+            } catch (error) {
+                showMessage(error.message || "Could not load the catalog.", "error");
+            }
+        }
+
+        bookForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const book = {
+                title: document.getElementById("title-input").value.trim(),
+                isbn: document.getElementById("isbn-input").value.trim(),
+                author: document.getElementById("author-input").value.trim(),
+                totalCopies: Number(document.getElementById("copies-input").value)
+            };
+
+            if (!book.title) {
+                showMessage("Enter a book title before adding it.", "error");
+                document.getElementById("title-input").focus();
+                return;
+            }
+            if (!book.isbn || !book.author) {
+                showMessage("Enter the ISBN and author.", "error");
+                return;
+            }
+            if (!Number.isInteger(book.totalCopies) || book.totalCopies < 1) {
+                showMessage("Total copies must be at least 1.", "error");
+                return;
+            }
+
+            addButton.disabled = true;
+            showMessage("Adding book...");
+
+            try {
+                const response = await fetch(`${apiBaseUrl}/books`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(book)
+                });
+
+                if (!response.ok) throw new Error(await readError(response));
+                bookForm.reset();
+                document.getElementById("copies-input").value = "1";
+                showMessage("Book added to the catalog.", "success");
+                await loadBooks();
+            } catch (error) {
+                showMessage(error.message || "Could not add the book.", "error");
+            } finally {
+                addButton.disabled = false;
+            }
+        });
+
+        async function borrowBook(isbn) {
+            const memberId = document.getElementById("member-id-input").value.trim();
+            if (!memberId || Number(memberId) < 1) {
+                showMessage("Enter a valid member ID.", "error");
+                return;
+            }
+
+            const button = document.getElementById(`borrow-${isbn}`);
+            button.disabled = true;
+            showMessage("Processing the borrowing request...");
+
+            try {
+                const response = await fetch(`${apiBaseUrl}/members/${memberId}/borrow`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ isbn })
+                });
+
+                if (!response.ok) throw new Error(await readError(response));
+                showMessage("Book borrowed successfully.", "success");
+                await loadBooks();
+            } catch (error) {
+                showMessage(error.message || "Could not borrow this book.", "error");
+                button.disabled = false;
+            }
+        }
+
+        document.getElementById("refresh-btn").addEventListener("click", loadBooks);
+        loadBooks();
+    </script>
+</body>
+</html>
