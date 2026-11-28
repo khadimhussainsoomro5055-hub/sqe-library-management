@@ -1,3 +1,4 @@
+from selenium.common.exceptions import StaleElementReferenceException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
@@ -7,7 +8,9 @@ class CatalogPage:
     def __init__(self, driver, base_url):
         self.driver = driver
         self.base_url = base_url.rstrip("/")
-        self.wait = WebDriverWait(driver, 8)
+        self.wait = WebDriverWait(
+            driver, 8, ignored_exceptions=(StaleElementReferenceException,)
+        )
 
     def open(self):
         self.driver.get(self.base_url)
