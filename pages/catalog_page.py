@@ -57,6 +57,13 @@ class CatalogPage:
         )
         return message.text
 
+    def wait_for_message_contains(self, expected):
+        self.wait.until(
+            lambda driver: expected.lower() in
+            driver.find_element(By.ID, "message").text.lower()
+        )
+        return self.message_text()
+
     def set_member_id(self, member_id):
         field = self.driver.find_element(By.ID, "member-id-input")
         field.clear()

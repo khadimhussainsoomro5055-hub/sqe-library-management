@@ -65,5 +65,5 @@ def test_borrowing_last_copy_twice_shows_error(catalog_page):
 
     catalog_page.borrow_book(isbn)
 
-    assert "no copies available" in catalog_page.message_text().lower()
+    assert "no copies available" in catalog_page.wait_for_message_contains("no copies available").lower()
     assert catalog_page.get_available_copies_display(isbn) == "0"
