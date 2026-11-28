@@ -1,5 +1,7 @@
 import static org.junit.jupiter.api.Assertions.*;
 
+import books_management.Member;
+
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
