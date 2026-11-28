@@ -3,15 +3,20 @@ package edu.sqe.libraryhub;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@CrossOrigin(origins = "*")
 public class LibraryController {
     private final LibraryService service;
+    private final long borrowDelayMs;
 
-    public LibraryController(LibraryService service) {
+    public LibraryController(LibraryService service,
+                             @Value("${libraryhub.borrow-delay-ms:0}") long borrowDelayMs) {
         this.service = service;
+        this.borrowDelayMs = Math.max(0, borrowDelayMs);
     }
 
     @PostMapping("/books")
@@ -48,6 +53,7 @@ public class LibraryController {
             throw new ApiException(HttpStatus.BAD_REQUEST, "isbn is required");
         }
 
+        delayBorrowRequest();
         Book book = service.borrow(id, isbn);
         return Map.of("isbn", book.getIsbn(),
                 "availableCopies", book.getAvailableCopies());
@@ -79,6 +85,20 @@ public class LibraryController {
         return Map.of("memberId", id,
                 "daysOverdue", daysOverdue,
                 "tier", tier);
+    }
+
+    private void delayBorrowRequest() {
+        if (borrowDelayMs == 0) {
+            return;
+        }
+
+        try {
+            Thread.sleep(borrowDelayMs);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Borrow request was interrupted");
+        }
     }
 
     private static String text(Map<String, Object> body, String key) {
